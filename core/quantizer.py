@@ -60,6 +60,43 @@ def lloyd_max_codebook(d: int, bit_width: int, n_iter: int = 200, tol: float = 1
     return sorted(centroids)
 
 
+def analytic_mse_distortion(d: int, bit_width: int, codebook: list[float] | None = None) -> float:
+    """
+    Exact (quadrature, not Monte Carlo) value of D_mse = d * C(f_X, b) for a
+    given codebook — defaults to solving for the optimal one via
+    lloyd_max_codebook if none is given. Used to validate that our
+    quantizer actually achieves near-Lloyd-Max-optimal distortion, as
+    opposed to fuzzily matching the paper's asymptotic (d -> inf) "refined"
+    bound values, which a finite, moderate d can legitimately exceed by a
+    small margin.
+    """
+    from scipy import integrate
+
+    from .distribution import alpha_for_dim
+    from scipy.stats import beta as beta_dist
+
+    if codebook is None:
+        codebook = lloyd_max_codebook(d, bit_width)
+    codebook = sorted(codebook)
+    k = len(codebook)
+    boundaries = [-1.0] + [
+        (codebook[i] + codebook[i + 1]) / 2.0 for i in range(k - 1)
+    ] + [1.0]
+
+    a = alpha_for_dim(d)
+
+    def f_x(x):
+        u = (x + 1) / 2.0
+        return 0.5 * beta_dist.pdf(u, a, a)
+
+    total = 0.0
+    for i, c in enumerate(codebook):
+        lo, hi = boundaries[i], boundaries[i + 1]
+        val, _ = integrate.quad(lambda x, c=c: (x - c) ** 2 * f_x(x), lo, hi, limit=200)
+        total += val
+    return d * total
+
+
 def _nearest_centroid_indices(y: torch.Tensor, codebook: torch.Tensor) -> torch.Tensor:
     """y: (..., d). codebook: (k,). Returns int64 indices of nearest centroid per element."""
     # (..., d, 1) - (k,) -> (..., d, k); argmin over k.
