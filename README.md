@@ -88,13 +88,9 @@ KV mixed precision (head_dim 128, 아웃라이어 32채널):
 | mixed (32@4bit + 96@2bit) | 2.5 | 39.7 |
 
 ## 한계
-
 - RTX 3060(12GB)에서만 테스트했습니다. 원래 쓰던 3090Ti(24GB)는 지금 없습니다.
-- 위 결과는 양자화기 자체 검증이지 실제 모델 검증은 아닙니다 — 2단계에서 확인할 부분입니다.
-- 논문 게재 학회(ICLR 2026 등)는 arXiv만으로는 확인이 안 돼서, 여기선 그냥 arXiv preprint로 표기했습니다.
+- 위 결과는 양자화기 자체 검증이지 실제 모델 검증은 아닙니다
 
 ## 참고
-
-- 코드 작성과 디버깅 일부는 Claude(Anthropic)와 페어프로그래밍으로 진행했습니다.
-- [OmarHory/turboquant](https://github.com/OmarHory/turboquant) — 개발 중 결과가 그럴듯한지 비교하는 용도로만 참고했고, 코드는 가져오지 않았습니다.
+- [OmarHory/turboquant](https://github.com/OmarHory/turboquant) 
 - 논문: [arXiv:2504.19874](https://arxiv.org/abs/2504.19874)
