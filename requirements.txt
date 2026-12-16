@@ -1,3 +1,6 @@
 torch
 scipy
 pytest
+
+# only needed to regenerate assets/*.png (scripts/generate_charts.py)
+matplotlib
