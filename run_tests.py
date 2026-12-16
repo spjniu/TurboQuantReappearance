@@ -100,7 +100,12 @@ def test_kv_mixed_precision():
     print(f"flat 2-bit MSE = {mse_flat2:.2f}")
     print(f"flat 3-bit MSE = {mse_flat3:.2f}")
     print(f"mixed 2.5-bit MSE = {mse_mixed:.2f}")
-    passed = mse_mixed < mse_flat2
+    # 고친 버전: 아웃라이어/일반 채널을 각자 자기 norm으로 따로 정규화.
+    # 고치기 전엔 전체 벡터 norm 하나로 두 그룹을 다 나눴는데, 그러면 각
+    # 서브벡터가 자기 부분공간에서 norm 1이 아니게 되어 코드북이 전제하는
+    # 분포를 벗어나 양자화 품질이 나빠짐 (mixed 2.5bit가 flat 2bit보다도
+    # 나쁘게 나왔었다). 지금은 둘 다 확실히 이겨야 PASS.
+    passed = mse_mixed < mse_flat2 * 0.5 and mse_mixed < mse_flat3
     print("PASS" if passed else "FAIL")
     return passed
 
